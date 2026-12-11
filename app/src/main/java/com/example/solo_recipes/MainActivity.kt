@@ -147,6 +147,11 @@ fun MainScreen(
     fun factoryReset() {
         pantryItems.value = defaultPantry
         recipes.value = defaultRecipes
+        // clearAll() deletes shopping_list.json and settings.json, so the
+        // in-memory state must be reset too — otherwise the stale shopping
+        // list stays visible and the next edit re-saves the deleted file.
+        shoppingList.value = emptyMap()
+        unitSystem = "English"
         repository.clearAll()
         repository.savePantry(defaultPantry)
         repository.saveRecipes(defaultRecipes)

@@ -25,25 +25,24 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.text.SimpleDateFormat
-import java.util.*
+import com.example.solo_recipes.util.ShoppingDates
 
 @Composable
 fun ShoppingListScreen(
     shoppingList: Map<String, List<String>>,
     onUpdate: (Map<String, List<String>>) -> Unit
 ) {
-    val today = SimpleDateFormat("MMM dd", Locale.getDefault()).format(Date())
-    
-    // Ensure we have at least today in the map if it's empty
-    val effectiveMap = if (shoppingList.isEmpty()) {
-        mapOf(today to emptyList())
-    } else {
-        shoppingList
-    }
+    val today = ShoppingDates.todayKey()
 
-    val dates = effectiveMap.keys.toList().sortedDescending()
-    var selectedDate by remember { mutableStateOf(dates.firstOrNull() ?: today) }
+    // Always surface today's list, even when older saved dates exist. The
+    // previous version only seeded today when the whole map was empty, so the
+    // list never rolled over to a new day after the first save.
+    val effectiveMap = shoppingList + (today to (shoppingList[today] ?: emptyList()))
+
+    // "MMM dd" keys must be ordered chronologically, not lexicographically
+    // ("Nov 30" sorts after "Dec 01" as plain strings, which is wrong).
+    val dates = ShoppingDates.sortedKeysNewestFirst(effectiveMap.keys)
+    var selectedDate by remember(today) { mutableStateOf(today) }
 
     val currentItems = effectiveMap[selectedDate] ?: emptyList()
 
@@ -78,8 +77,10 @@ fun ShoppingListScreen(
                 
                 IconButton(
                     onClick = {
-                        val newDate = SimpleDateFormat("MMM dd", Locale.getDefault()).format(Date())
-                        if (!effectiveMap.containsKey(newDate)) {
+                        val newDate = ShoppingDates.todayKey()
+                        // Check the persisted map, not effectiveMap: effectiveMap
+                        // always contains today now, so that check would never fire.
+                        if (!shoppingList.containsKey(newDate)) {
                             onUpdate(effectiveMap + (newDate to emptyList()))
                             selectedDate = newDate
                         }

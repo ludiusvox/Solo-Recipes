@@ -46,7 +46,7 @@ export interface RecipeItem {
 
   // New fields from app/src/main/assets/recipes.json
   latinTitle?: string;
-  directions: string | string[];
+  directions?: string | string[];
 }
 
 export interface CategoryDetail {

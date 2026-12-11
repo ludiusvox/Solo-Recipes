@@ -67,7 +67,7 @@ export default function PantryView({
     
     return RECIPES.map(recipe => {
       const matchedIngredientsCount = recipe.ingredients.filter(ing => {
-        const ingName = ing.name.toLowerCase();
+        const ingName = (typeof ing === 'string' ? ing : ing.name).toLowerCase();
         return stockedNames.some(s => ingName.includes(s) || s.includes(ingName));
       }).length;
       
