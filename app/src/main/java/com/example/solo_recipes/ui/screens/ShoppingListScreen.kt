@@ -37,7 +37,12 @@ fun ShoppingListScreen(
     // Always surface today's list, even when older saved dates exist. The
     // previous version only seeded today when the whole map was empty, so the
     // list never rolled over to a new day after the first save.
-    val effectiveMap = shoppingList + (today to (shoppingList[today] ?: emptyList()))
+    val datedList = shoppingList + (today to (shoppingList[today] ?: emptyList()))
+    // Cap what is shown and saved at the retained history (MAX_SAVED_DATES),
+    // counting today as one of them. Without this a brand-new day would show a
+    // fifth tab until the next save trimmed the stored map.
+    val effectiveMap = ShoppingDates.trimToNewest(datedList.keys)
+        .associateWith { datedList.getValue(it) }
 
     // "MMM dd" keys must be ordered chronologically, not lexicographically
     // ("Nov 30" sorts after "Dec 01" as plain strings, which is wrong).

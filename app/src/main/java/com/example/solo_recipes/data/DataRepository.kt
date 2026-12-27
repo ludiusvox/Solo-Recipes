@@ -3,6 +3,7 @@ package com.example.solo_recipes.data
 import android.content.Context
 import com.example.solo_recipes.model.FlavorComponent
 import com.example.solo_recipes.model.Recipe
+import com.example.solo_recipes.util.ShoppingDates
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -55,17 +56,22 @@ class DataRepository(private val context: Context) {
     }
 
     fun saveShoppingList(list: Map<String, List<String>>) {
-        shoppingFile.writeText(json.encodeToString(list))
+        // Keep only the newest MAX_SAVED_DATES dated lists; older dates are
+        // dropped on every write so the history cannot grow past the cap.
+        val trimmed = ShoppingDates.trimToNewest(list.keys)
+            .associateWith { list.getValue(it) }
+        shoppingFile.writeText(json.encodeToString(trimmed))
     }
 
     fun loadShoppingList(): Map<String, List<String>> {
-        return if (shoppingFile.exists()) {
-            try {
-                json.decodeFromString(shoppingFile.readText())
-            } catch (e: Exception) {
-                emptyMap()
-            }
-        } else {
+        if (!shoppingFile.exists()) return emptyMap()
+        return try {
+            val loaded = json.decodeFromString<Map<String, List<String>>>(shoppingFile.readText())
+            // Trim on read too, so lists saved by an older build (or copied
+            // in by hand) come up already limited to the retained history.
+            ShoppingDates.trimToNewest(loaded.keys)
+                .associateWith { loaded.getValue(it) }
+        } catch (e: Exception) {
             emptyMap()
         }
     }

@@ -20,6 +20,13 @@ import java.util.Locale
 object ShoppingDates {
     private const val KEY_PATTERN = "MMM dd"
 
+    /**
+     * How many dated shopping lists are retained. When a new list is saved,
+     * the oldest dates fall out of the persisted map so the history never
+     * grows past this many entries.
+     */
+    const val MAX_SAVED_DATES = 4
+
     /** The date-tab key for [now], e.g. "Dec 11". */
     fun todayKey(now: Date = Date(), locale: Locale = Locale.getDefault()): String =
         SimpleDateFormat(KEY_PATTERN, locale).format(now)
@@ -66,4 +73,17 @@ object ShoppingDates {
             else -> b.compareTo(a)
         }
     }
+
+    /**
+     * The [max] newest keys from [keys], newest first. When there are more
+     * than [max] keys the oldest are dropped, so callers never persist more
+     * than the retained history. Keys that cannot be resolved to a date sort
+     * last and are dropped once [max] parseable keys exist.
+     */
+    fun trimToNewest(
+        keys: Collection<String>,
+        max: Int = MAX_SAVED_DATES,
+        today: Date = Date(),
+        locale: Locale = Locale.getDefault()
+    ): List<String> = sortedKeysNewestFirst(keys, today, locale).take(max)
 }

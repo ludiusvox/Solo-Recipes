@@ -57,4 +57,47 @@ class ShoppingDatesTest {
             ShoppingDates.sortedKeysNewestFirst(keys, today, us)
         )
     }
+
+    @Test
+    fun trimsToNewestFourDatedLists() {
+        val today = date("yyyy-MM-dd", "2026-12-11")
+        val keys = listOf("Dec 07", "Dec 08", "Dec 09", "Dec 10", "Dec 11")
+        assertEquals(
+            listOf("Dec 11", "Dec 10", "Dec 09", "Dec 08"),
+            ShoppingDates.trimToNewest(keys, 4, today, us)
+        )
+    }
+
+    @Test
+    fun keepsEveryKeyWhenAtOrUnderTheCap() {
+        val today = date("yyyy-MM-dd", "2026-12-11")
+        val keys = listOf("Dec 09", "Dec 11")
+        assertEquals(
+            listOf("Dec 11", "Dec 09"),
+            ShoppingDates.trimToNewest(keys, 4, today, us)
+        )
+    }
+
+    @Test
+    fun newDayDropsOldestSavedDateBecauseTodayCountsAsOne() {
+        // The app opens on a day with no saved list yet: today becomes the
+        // newest entry and takes one of the four slots, so the oldest saved
+        // date falls out rather than growing the history to five.
+        val today = date("yyyy-MM-dd", "2026-12-12")
+        val keys = listOf("Dec 08", "Dec 09", "Dec 10", "Dec 11")
+        assertEquals(
+            listOf("Dec 12", "Dec 11", "Dec 10", "Dec 09"),
+            ShoppingDates.trimToNewest(keys + "Dec 12", 4, today, us)
+        )
+    }
+
+    @Test
+    fun unparseableKeysAreDroppedOnceParseableOnesFillTheCap() {
+        val today = date("yyyy-MM-dd", "2026-12-11")
+        val keys = listOf("Dec 11", "Dec 10", "Dec 09", "Dec 08", "garbage")
+        assertEquals(
+            listOf("Dec 11", "Dec 10", "Dec 09", "Dec 08"),
+            ShoppingDates.trimToNewest(keys, 4, today, us)
+        )
+    }
 }
