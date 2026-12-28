@@ -9,6 +9,7 @@ import {
   CookingPot, 
   Sparkles, 
   Settings as SettingsIcon,
+  Apple,
 } from 'lucide-react';
 import { PantryItem, RecipeItem } from './types';
 import { RECIPES } from './data';
@@ -16,6 +17,7 @@ import SeasoningsView from './components/SeasoningsView';
 import RecipesView from './components/RecipesView';
 import PantryView from './components/PantryView';
 import SettingsView from './components/SettingsView';
+import NutritionView from './components/NutritionView';
 
 const SEED_PANTRY: PantryItem[] = [
   { id: 'p_paprika', name: 'Smoked Paprika', category: 'Spices', inStock: true },
@@ -33,7 +35,7 @@ const SEED_PANTRY: PantryItem[] = [
   { id: 'p_cumin', name: 'Ground Cumin', category: 'Spices', inStock: false },
 ];
 
-type TabType = 'recipes' | 'pantry' | 'seasonings' | 'settings';
+type TabType = 'recipes' | 'pantry' | 'seasonings' | 'nutrition' | 'settings';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabType>('seasonings');
@@ -184,7 +186,7 @@ export default function App() {
         )}
         
         {activeTab === 'settings' && (
-          <SettingsView 
+          <SettingsView
             useCelsius={useCelsius}
             setUseCelsius={setUseCelsius}
             useMetric={useMetric}
@@ -192,6 +194,8 @@ export default function App() {
             resetAppState={resetAppState}
           />
         )}
+
+        {activeTab === 'nutrition' && <NutritionView />}
       </div>
 
       {!shouldSuppressNavbar && (
@@ -214,6 +218,10 @@ export default function App() {
           <button onClick={() => setActiveTab('settings')} className={`flex flex-col items-center gap-1 transition-all ${activeTab === 'settings' ? 'scale-105' : 'opacity-70 hover:opacity-100'}`}>
             {activeTab === 'settings' ? <div className="bg-primary text-white px-5 py-1.5 rounded-full flex items-center justify-center"><SettingsIcon className="w-5 h-5" /></div> : <SettingsIcon className="w-5 h-5 text-on-surface-variant" />}
             <span className={`text-[11px] font-sans font-bold tracking-wide ${activeTab === 'settings' ? 'text-primary' : 'text-on-surface-variant/80'}`}>Settings</span>
+          </button>
+          <button onClick={() => setActiveTab('nutrition')} className={`flex flex-col items-center gap-1 transition-all ${activeTab === 'nutrition' ? 'scale-105' : 'opacity-70 hover:opacity-100'}`}>
+            {activeTab === 'nutrition' ? <div className="bg-primary text-white px-5 py-1.5 rounded-full flex items-center justify-center shadow-md"><Apple className="w-5 h-5" /></div> : <Apple className="w-5 h-5 text-on-surface-variant" />}
+            <span className={`text-[11px] font-sans font-bold tracking-wide ${activeTab === 'nutrition' ? 'text-primary' : 'text-on-surface-variant/80'}`}>Nutrition</span>
           </button>
         </nav>
       )}

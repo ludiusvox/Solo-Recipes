@@ -33,6 +33,7 @@ import com.example.solo_recipes.ui.screens.PantryScreen
 import com.example.solo_recipes.ui.screens.RecipeBookScreen
 import com.example.solo_recipes.ui.screens.SettingsScreen
 import com.example.solo_recipes.ui.screens.ShoppingListScreen
+import com.example.solo_recipes.ui.screens.NutritionScreen
 import com.example.solo_recipes.ui.theme.SoloRecipesTheme
 
 class MainActivity : ComponentActivity() {
@@ -175,6 +176,7 @@ fun MainScreen(
                     val tabs = listOf(
                         Triple("Recipes", Icons.Default.MenuBook, "Recipes"),
                         Triple("Pantry", Icons.Default.Kitchen, "Pantry"),
+                        Triple("Nutrition", Icons.Default.Restaurant, "Nutrition"),
                         Triple("Shopping", Icons.Default.ShoppingCart, "Shopping"),
                         Triple("Settings", Icons.Default.Settings, "Settings")
                     )
@@ -230,6 +232,7 @@ fun MainScreen(
                     },
                     onDeleteItem = { name -> deletePantryItem(name) }
                 )
+                "Nutrition" -> NutritionScreen()
                 "Shopping" -> ShoppingListScreen(
                     shoppingList = shoppingList.value,
                     onUpdate = { updated ->
